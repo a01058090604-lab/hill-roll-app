@@ -127,6 +127,11 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
  <div><button class="link" id="toPick">스테이지 고르기</button> <button class="link" id="openShop2">스킨 · 뽑기</button></div>
 </div></div>
 
+<script>
+window.__errs=[];function __showErr(m){if(window.__errs.includes(m)||window.__errs.length>6)return;window.__errs.push(m);let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#300;color:#fff;font:12px/1.4 monospace;padding:8px;border-radius:8px;max-height:40vh;overflow:auto;white-space:pre-wrap';document.body.appendChild(d)}d.textContent='오류 (캡처해서 보내주세요)\n'+window.__errs.join('\n')}
+window.addEventListener('error',e=>__showErr((e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')));
+window.addEventListener('unhandledrejection',e=>__showErr('promise: '+(e.reason&&e.reason.message||e.reason)));
+</script>
 <script src="three.min.js"></script>
 <script>
 {
@@ -137,6 +142,7 @@ const B=20,LH=7,COLS=28,HALF=160,CR=12;
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('stage').append(renderer.domElement);const cv=renderer.domElement;
+cv.addEventListener('webglcontextlost',()=>__showErr('WebGL 화면이 꺼졌어요 (context lost)'));
 const scene=new THREE.Scene();scene.background=new THREE.Color('#cdeefc');scene.fog=new THREE.Fog('#cdeefc',900,1900);
 const camera=new THREE.PerspectiveCamera(30,1,10,4000);
 scene.add(new THREE.HemisphereLight('#eaf6ff','#5f8f4a',.5));
@@ -239,16 +245,17 @@ function buildChunk(cj){const j0=cj*CR,n=CR*COLS,terr=new THREE.InstancedMesh(bo
    let ok=true;for(let a=-2;a<=2&&ok;a++)for(let b=-2;b<=2;b++)if(cellKind(i+a,j+b)){ok=false;break}
    if(ok)trees.push({x,y,r:[13,10,11][ci.st],h,t:hash(i,j,5),st:ci.st,big:23+hash(i,j,5)*5})}}
  wgeo.setAttribute('aDir',new THREE.InstancedBufferAttribute(wdir,1));mgeo.setAttribute('aDir',new THREE.InstancedBufferAttribute(mdir,1));terr.count=k;wat.count=kw;mud.count=km;terr.instanceMatrix.needsUpdate=true;terr.instanceColor.needsUpdate=true;wat.instanceMatrix.needsUpdate=true;mud.instanceMatrix.needsUpdate=true;terr.castShadow=terr.receiveShadow=true;wat.receiveShadow=mud.receiveShadow=true;
+ terr.frustumCulled=wat.frustumCulled=mud.frustumCulled=false;
  const g=new THREE.Group();g.add(terr);if(kw)g.add(wat);else{wat.dispose();wgeo.dispose()}if(km)g.add(mud);else{mud.dispose();mgeo.dispose()}
  if(trees.length){const parts=[];for(const t of trees)for(const q of obstacleParts(t))parts.push([t,q]);
   const om=new THREE.InstancedMesh(box,matO,parts.length);
   parts.forEach(([t,[px,py,pz,w,h,d,c]],q)=>{t.om=om;(t.idx||(t.idx=[])).push([q,px,py,pz,w,h,d]);dummy.rotation.set(0,t.st===1?0:t.t,0);dummy.position.set(t.x+px,t.h+py,t.y+pz);dummy.scale.set(w,h,d);dummy.updateMatrix();om.setMatrixAt(q,dummy.matrix);om.setColorAt(q,tmpC.set(c))});
-  om.instanceColor.needsUpdate=true;om.castShadow=om.receiveShadow=true;g.add(om)}
+  om.instanceColor.needsUpdate=true;om.castShadow=om.receiveShadow=true;om.frustumCulled=false;g.add(om)}
  // 돌조각: 길 위에 떠서 빙글빙글 도는 작은 회색 결정
  const items=[];for(let j=j0;j<j0+CR;j++)for(let i=-COLS/2;i<COLS/2;i++){const x=(i+.5)*B,y=(j+.5)*B,key=i*100003+j;
   if(Math.abs(x)>HALF-B||Math.abs(y)<120||picked.has(key)||cellKind(i,j)!==0||hash(i,j,41)>.013)continue;if(trees.some(t=>Math.abs(t.x-x)<26&&Math.abs(t.y-y)<26))continue;
   items.push({x,y,key,h:cellTop(i,j),ph:hash(i,j,42)*6.3})}
- let shardMesh=null;if(items.length){shardMesh=new THREE.InstancedMesh(shardGeo,shardMat,items.length);shardMesh.castShadow=true;g.add(shardMesh)}
+ let shardMesh=null;if(items.length){shardMesh=new THREE.InstancedMesh(shardGeo,shardMat,items.length);shardMesh.frustumCulled=false;shardMesh.castShadow=true;g.add(shardMesh)}
  scene.add(g);const ch={g,trees,items,shardMesh};chunks.set(cj,ch);return ch}
 const shardGeo=new THREE.OctahedronGeometry(5,0),shardMat=new THREE.MeshLambertMaterial({color:'#c9d3de',emissive:'#33404d',flatShading:true}),picked=new Set();
 function animShards(t){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
