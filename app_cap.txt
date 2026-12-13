@@ -1,0 +1,18 @@
+// ---- 앱 기능: 광고(AdMob), 진동, 뒤로가기 ----
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const regP=(window.capacitorExports&&capacitorExports.registerPlugin)||(CAP&&CAP.registerPlugin),plug=n=>{try{return NATIVE&&regP?regP(n):null}catch(e){return null}};
+const AdMob=plug('AdMob'),Haptics=plug('Haptics'),AppP=plug('App');
+// 지금은 구글 '테스트 광고' ID. 출시 전에 내 AdMob 광고 단위 ID로 바꾸고 ADS_TEST를 false로.
+const ADS_TEST=true,AD_REWARDED='ca-app-pub-3940256099942544/5224354917';
+let rewardedReady=false;
+async function prepareRewarded(){if(!AdMob)return;try{await AdMob.prepareRewardVideoAd({adId:AD_REWARDED,isTesting:ADS_TEST});rewardedReady=true}catch(e){rewardedReady=false}}
+async function adsInit(){if(!AdMob)return;try{await AdMob.initialize({initializeForTesting:ADS_TEST});
+ try{const ci=await AdMob.requestConsentInfo();if(ci.isConsentFormAvailable&&ci.status==='REQUIRED')await AdMob.showConsentForm()}catch(e){}
+ prepareRewarded()}catch(e){}}
+function showRewarded(){return new Promise(async res=>{
+ if(!AdMob){$('fakeAd').hidden=false;setTimeout(()=>{$('fakeAd').hidden=true;res(true)},2000);return}
+ let got=false;const hs=[];const done=v=>{hs.forEach(h=>h.remove&&h.remove());res(v);rewardedReady=false;prepareRewarded()};
+ try{hs.push(await AdMob.addListener('onRewardedVideoAdReward',()=>{got=true}));hs.push(await AdMob.addListener('onRewardedVideoAdDismissed',()=>done(got)));hs.push(await AdMob.addListener('onRewardedVideoAdFailedToShow',()=>done(false)));
+  if(!rewardedReady)await AdMob.prepareRewardVideoAd({adId:AD_REWARDED,isTesting:ADS_TEST});await AdMob.showRewardVideoAd()}catch(e){done(false)}})}
+adsInit();
+if(AppP)AppP.addListener('backButton',()=>{if(!$('setModal').hidden){$('setModal').hidden=true}else if(!$('start').hidden){if(curPage!==2&&!spinning&&!revealing)goPage(2);else if(!spinning&&!revealing)AppP.minimizeApp()}else if(!$('over').hidden){AppP.minimizeApp()}else{showTitle()}});

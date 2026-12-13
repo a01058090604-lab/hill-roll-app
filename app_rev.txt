@@ -1,0 +1,6 @@
+$('revive').onclick=async()=>{const b=$('revive');b.disabled=true;const ok=await showRewarded();b.disabled=false;if(!ok)return;
+ revived=true;ball.x=lastSafe.x;ball.y=lastSafe.y;ball.vx=ball.vy=0;camZ=Math.min(camZ,ball.y-AHEAD);if(ball.y>camZ+backLimit-40)camZ=ball.y-AHEAD;
+ ballVY=topAt(ball.x,ball.y)+RH;ring.visible=false;state='ready';lastScore=-1;updHud();$('over').hidden=true;document.body.classList.remove('title');sfx.stage()};
+// 앱: 보석 결제는 아직 미연결 → 누르면 안내만
+document.querySelectorAll('.prod[data-g]').forEach(b=>b.onclick=()=>{initAudio();toast('결제는 곧 열려요!')});
+document.querySelector('#pgStore .ver').textContent='보석 결제는 곧 열려요. 지금은 광고로 보석을 받을 수 있어요.';
