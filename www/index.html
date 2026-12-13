@@ -49,6 +49,10 @@ button.rw.get{background:#ffd23f;color:#2a2108;box-shadow:inset -3px -3px 0 #c9a
 .bon button{margin-left:auto;font:400 12px PX,Jua,sans-serif;background:#c9a0ff;color:#24183a;border:0;padding:6px 10px;box-shadow:inset -3px -3px 0 #9a6fd6;cursor:pointer;animation:gp .8s infinite alternate}
 .mfoot{display:flex;justify-content:space-between;font:400 12px PX,Jua,sans-serif;color:#9fb3c8;margin-top:8px}
 .nb a{position:relative}.nb a .mdot{position:absolute;top:4px;left:calc(50% + 8px);width:9px;height:9px;background:#ff4d4d;box-shadow:0 0 0 2px #1b2433}
+#cur{position:fixed;z-index:26;top:calc(12px + env(safe-area-inset-top));left:10px;display:flex;align-items:center;gap:10px;background:rgba(10,18,14,.55);padding:5px 10px 5px 7px;font-family:'Jersey 10',PX,sans-serif;pointer-events:none}
+#cur span{display:flex;align-items:center;gap:5px;color:#fff;font-size:22px;line-height:1;text-shadow:-2px 0 0 #0d1a12,2px 0 0 #0d1a12,0 -2px 0 #0d1a12,0 2px 0 #0d1a12,-2px -2px 0 #0d1a12,2px -2px 0 #0d1a12,-2px 2px 0 #0d1a12,2px 2px 0 #0d1a12,3px 3px 0 #0d1a12}
+#cur img{width:17px;height:17px;filter:drop-shadow(1px 0 0 #0d1a12) drop-shadow(-1px 0 0 #0d1a12) drop-shadow(0 1px 0 #0d1a12) drop-shadow(0 -1px 0 #0d1a12)}
+.pg>.pgbox{margin-top:58px}#pgShop #shop,#mineWrap{margin-top:46px}
 .recs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.recs div{background:#2e3a4d;padding:12px 6px;text-align:center;font-family:PX,Jua,sans-serif;font-size:12px;color:#9fb3c8}.recs b{display:block;font-weight:400;font-size:26px;color:#fff;margin-top:4px;font-family:'Jersey 10',PX,sans-serif}.recs .big{grid-column:1/-1}.recs .big b{font-size:44px;color:#ffd23f}
 .pgbox .row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#2e3a4d;color:#fff;font-family:PX,Jua,sans-serif;font-size:16px;padding:14px 14px;margin-bottom:8px;cursor:pointer}.pgbox .row b{font-weight:400;color:#b6ff5c}.pgbox .row.off b{color:#8a96a8}
 .ver{font-family:PX,Jua,sans-serif;font-size:12px;color:#6f7f96;text-align:center;margin-top:10px}
@@ -281,7 +285,7 @@ body.title .hud,body.title .side,body.title .hint,body.title .mute{display:none}
 .ttoast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e9e2cf;color:#2b2a26;font-family:PX,Jua,sans-serif;font-size:15px;padding:10px 16px;box-shadow:0 -4px 0 #1d1b17,0 4px 0 #1d1b17,-4px 0 0 #1d1b17,4px 0 0 #1d1b17;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.ttoast.show{opacity:1}
 
 </style>
-<div class="ov" id="start"><div id="pager"><div class="pages" id="pages">
+<div class="ov" id="start"><div id="cur"><span><img id="curSI" alt="돌조각"><b id="curS" style="font-weight:400">0</b></span><span><img id="curGI" alt="보석"><b id="curG" style="font-weight:400">0</b></span></div><div id="pager"><div class="pages" id="pages">
  <section class="pg" id="pgStore"><div class="pgbox"><div class="pgt">상점</div>
   <div class="have2">보석 <b id="stGems">0</b></div>
   <button class="prod ad" id="buyAd"><i>▶</i><span>광고 보고 보석 1개<small id="adLeft">오늘 5번 남음</small></span><em>무료</em></button>
@@ -758,7 +762,14 @@ const thumbs={},thumbsH={};
  const ts=new THREE.Scene();ts.add(new THREE.HemisphereLight('#ffffff','#556',.75));const tl=new THREE.DirectionalLight('#fff',.75);tl.position.set(30,60,40);ts.add(tl);
  const tc=new THREE.PerspectiveCamera(30,1,1,500);tc.position.set(42,42,58);tc.lookAt(0,1,0);
  for(const sk of SKINS){const r=makeRock(sk);r.rotation.y=.35;ts.add(r);tr.render(ts,tc);thumbs[sk.id]=tr.domElement.toDataURL();ts.remove(r)}
- tc.position.set(44,50,62);tc.lookAt(0,6,0);for(const h of HATS){const r=makeRock({parts:[...SKINS[0].parts,...h.parts]});r.rotation.y=.35;ts.add(r);tr.render(ts,tc);thumbsH[h.id]=tr.domElement.toDataURL();ts.remove(r)}tr.dispose()}
+ tc.position.set(44,50,62);tc.lookAt(0,6,0);for(const h of HATS){const r=makeRock({parts:[...SKINS[0].parts,...h.parts]});r.rotation.y=.35;ts.add(r);tr.render(ts,tc);thumbsH[h.id]=tr.domElement.toDataURL();ts.remove(r)}
+ // 맨 위 돌·보석 개수 그림: 게임 속 돌조각(SHP)과 분홍 보석을 같은 3D 방식으로
+ {tr.setSize(64,64);const grp=ps=>{const g=new THREE.Group();for(const[w,h,d,x,y,z,c]of ps){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m)}return g};
+  const st=grp(SHP.map(([w,h,d,x,y,z,c])=>[w*SHS,h*SHS,d*SHS,x*SHS,y*SHS,z*SHS,c]));st.rotation.y=.5;ts.add(st);tc.position.set(12,12,16.5);tc.lookAt(0,1,0);tr.render(ts,tc);$('curSI').src=tr.domElement.toDataURL();ts.remove(st);
+  const gm=grp([[10,3,10,0,0,0,'#ff7ad9'],[7,2,7,0,2.5,0,'#ffb3ea'],[7,2.5,7,0,-2.7,0,'#e055bd'],[4.5,2.5,4.5,0,-5.2,0,'#c43ea3'],[2,2,2,0,-7.4,0,'#a82e8a']]);gm.rotation.y=.785;ts.add(gm);tc.position.set(13,11,18);tc.lookAt(0,-1.8,0);tr.render(ts,tc);$('curGI').src=tr.domElement.toDataURL();ts.remove(gm)}
+ tr.dispose()}
+function updCur(){const s=$('curS'),g=$('curG');if(s)s.textContent=shards;if(g)g.textContent=gems}
+setTimeout(updCur,0);setInterval(updCur,500);
 function pickWeighted(){const pool=SKINS.filter(k=>k.w>0),tot=pool.reduce((a,k)=>a+k.w,0);let r=Math.random()*tot;for(const k of pool){if((r-=k.w)<0)return k}return pool[0]}
 function itemEl(sk){const d=document.createElement('div');d.className='item'+(owned.includes(sk.id)?' own':'');d.innerHTML='<img alt=""><i></i>';d.querySelector('img').src=thumbs[sk.id];d.querySelector('i').style.background=RAR[sk.rar].c;return d}
 let spinning=false;
