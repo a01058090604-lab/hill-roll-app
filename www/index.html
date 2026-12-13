@@ -945,15 +945,15 @@ function misProg(i,v){if(mis.day!==misDay()){misLoad()}if(misDone(i))return;mis.
 function misDot(){const c=MIS.some((m,i)=>misDone(i)&&!mis.got[i])||(mis.got.every(g=>g)&&!mis.bonus);const e=$('misDot');if(e)e.hidden=!c}
 function misLeft(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,(m-n)/1000|0);return [s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
 function renderRecs(){if(mis.day!==misDay())misLoad();
- const tabs='<div class="mt"><b data-rt="0" class="'+(recTab?'':'on')+'">미션</b><b data-rt="1" class="'+(recTab?'on':'')+'">기록</b></div>';
- let h;if(recTab){h='<div class="recs">'+recsHtml()+'</div>'}
+ const tabs='<div class="mt"><b data-rt="0" class="'+(recTab===0?'on':'')+'">미션</b><b data-rt="1" class="'+(recTab===1?'on':'')+'">랭킹</b><b data-rt="2" class="'+(recTab===2?'on':'')+'">기록</b></div>';
+ let h;if(recTab===2){h='<div class="recs">'+recsHtml()+'</div>'}else if(recTab===1){h='<div id="rankBox"><div class="mfoot"><span>로그인하면 랭킹을 볼 수 있어요</span></div></div>'}
  else{h=MIS.map((m,i)=>{const p=mis.p[i],d=misDone(i),pc=Math.round(p/m.n*100),sm=m.u?p+' / '+m.n+m.u:(d?'완료':'아직');
   const rw=mis.got[i]?'<span class="rw ok"><span class="ic">✓</span>받음</span>':d?'<button class="rw get" data-mg="'+i+'"><span class="ic">▣'+m.r+'</span>받기</button>':'<span class="rw"><span class="ic">▣'+m.r+'</span>조각</span>';
   return '<div class="mrow"><div class="tx">'+m.t+'<div class="mbar"><i style="width:'+pc+'%"></i></div><small>'+sm+'</small></div>'+rw+'</div>'}).join('');
   const nd=MIS.filter((m,i)=>misDone(i)).length,all=mis.got.every(g=>g);
   h+='<div class="bon">◆ <span>3개 다 깨면 <b>보석 1개</b></span>'+(mis.bonus?'<span>받음 ✓</span>':all?'<button id="misBon">받기</button>':'<span>'+nd+' / 3</span>')+'</div>';
   h+='<div class="mfoot"><span>새 미션까지 <span id="misT">'+misLeft()+'</span></span></div>'}
- $('recs').className='';$('recs').innerHTML=tabs+h;
+ $('recs').className='';$('recs').innerHTML=tabs+h;if(recTab===1&&window.acctRank)acctRank($('rankBox'));
  $('recs').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{recTab=+b.dataset.rt;tone(1100,.03,'square',.05);renderRecs()});
  $('recs').querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mg;if(mis.got[i]||!misDone(i))return;mis.got[i]=1;misSave();addShards(MIS[i].r);[880,1175,1568].forEach((f,k)=>tone(f,.12,'triangle',.16,0,k*.07));buzz(25);toast('돌조각 '+MIS[i].r+'개 받았어요');misDot();renderRecs()});
  const bb=$('misBon');if(bb)bb.onclick=()=>{if(mis.bonus)return;mis.bonus=1;misSave();gems+=1;saveHat();if(typeof updHat==='function')updHat();[1047,1319,1568,2093].forEach((f,k)=>tone(f,.14,'triangle',.16,0,k*.08));buzz(40);toast('보석 1개 받았어요');misDot();renderRecs()};
@@ -1118,5 +1118,120 @@ document.querySelector('#pgStore .ver').textContent='보석 결제는 곧 열려
 requestAnimationFrame(loop);
 }}
 </script>
+<!-- ACCOUNT: 로그인(구글/게스트) · 닉네임 · 클라우드 저장 · 랭킹 (Firebase) -->
+<style>
+.lgw{position:fixed;inset:0;z-index:150;background:rgba(6,10,18,.78);display:flex;align-items:center;justify-content:center;padding:20px;font-family:PX,Jua,sans-serif}
+.lgw[hidden]{display:none}.lgw .pgbox{margin:0;text-align:center}
+.lgt{font-size:20px;color:#fff;margin:6px 0}.lgs{font-size:12px;color:#9fb3c8;margin-bottom:16px;line-height:1.5}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border:0;font:400 15px PX,Jua,sans-serif;background:#fff;color:#222;box-shadow:inset -3px -3px 0 #c9ccd2;margin-bottom:10px;cursor:pointer}
+.gbtn b{font:700 18px Arial,sans-serif;color:#4285f4}
+.guest{width:100%;padding:12px;border:0;font:400 14px PX,Jua,sans-serif;background:#2e3a4d;color:#c7d3e0;box-shadow:inset -3px -3px 0 #232d3c;cursor:pointer}
+.nin{width:100%;box-sizing:border-box;padding:12px;font:400 18px PX,Jua,sans-serif;background:#0f1620;color:#fff;border:0;box-shadow:0 0 0 3px #b6ff5c;text-align:center;margin:4px 0 6px;outline:none;-webkit-user-select:text;user-select:text}
+.nerr{font-size:12px;color:#ff7a7a;min-height:16px;margin-bottom:10px}
+.okb{width:100%;padding:12px;border:0;font:400 17px PX,Jua,sans-serif;background:#5cb82e;color:#fff;box-shadow:inset -3px -3px 0 #3a7f1a;cursor:pointer}.okb:disabled{opacity:.5}
+.lgx{margin-top:10px;background:none;border:0;color:#9fb3c8;font:400 13px PX,Jua,sans-serif;text-decoration:underline;cursor:pointer}
+.rk{display:flex;align-items:center;gap:8px;background:#2e3a4d;padding:8px 10px;margin-bottom:6px;font-family:PX,Jua,sans-serif;font-size:13px;color:#fff;box-shadow:inset -3px -3px 0 #232d3c}
+.rk .n{width:26px;text-align:center;font-family:'Jersey 10',PX,sans-serif;font-size:22px;color:#9fb3c8}.rk .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .sc{font-family:'Jersey 10',PX,sans-serif;font-size:22px;color:#ffd23f}
+.rk.g1 .n{color:#ffd23f}.rk.g2 .n{color:#d6dde6}.rk.g3 .n{color:#e0a060}.rk.me{box-shadow:0 0 0 3px #b6ff5c,inset -3px -3px 0 #232d3c}
+#rankList{max-height:52vh;overflow:auto}
+.acc{background:#2e3a4d;padding:10px;margin:0 0 8px;text-align:left;font-family:PX,Jua,sans-serif;font-size:14px;color:#fff}.acc span{color:#9fb3c8}.acc small{display:block;color:#9fb3c8;font-size:11px;margin-top:4px}
+</style>
+<div class="lgw" id="lgLogin" hidden><div class="pgbox"><div class="lgt">언덕 굴리기</div><div class="lgs">로그인하면 기록·돌조각이 저장되고<br>랭킹에 올라가요</div>
+ <button class="gbtn" id="lgGoogle"><b>G</b>구글로 시작</button><button class="guest" id="lgGuest">게스트로 시작</button>
+ <div class="nerr" id="lgErr" style="margin:10px 0 0"></div><div class="lgs" style="margin:6px 0 0;font-size:11px">게스트는 나중에 설정에서 구글로 연결할 수 있어요</div></div></div>
+<div class="lgw" id="lgNick" hidden><div class="pgbox"><div class="lgt">닉네임</div><div class="lgs">2~10자 · 한글, 영어, 숫자</div>
+ <input class="nin" id="nkIn" maxlength="10" autocomplete="off" spellcheck="false"><div class="nerr" id="nkErr"></div>
+ <button class="okb" id="nkOk">확인</button><button class="lgx" id="nkX" hidden>닫기</button></div></div>
+<script src="fb/firebase-app-compat.js"></script>
+<script src="fb/firebase-auth-compat.js"></script>
+<script src="fb/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const msg=t=>{const e=$('tToast');if(e){e.textContent=t;e.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove('show'),1800)}};
+if(!window.firebase){console.warn('firebase 없음: 오프라인으로 실행');return}
+firebase.initializeApp({apiKey:"AIzaSyBewLavg6WBjDYlV4x1BSJewHW5IVH83Ik",authDomain:"hill-roll-game.firebaseapp.com",projectId:"hill-roll-game",storageBucket:"hill-roll-game.firebasestorage.app",messagingSenderId:"137897920179",appId:"1:137897920179:web:9d9dc94c847c27d0b692c6"});
+const auth=firebase.auth(),db=firebase.firestore();
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+let FA=null;try{const reg=(window.capacitorExports&&capacitorExports.registerPlugin)||(CAP&&CAP.registerPlugin);if(NATIVE&&reg)FA=reg('FirebaseAuthentication')}catch(e){}
+// 저장할 게임 값 (localStorage 키)
+const KEYS=['best','stats','shards','owned','equip','gems','glint','pity','hats','hateq','mis','stage'];
+const snap=()=>{const o={};for(const k of KEYS){const v=LS.get('hillroll-'+k);if(v!==null)o[k]=v}return o};
+let me=null,nick='',pushed='',pushedBest=-1,ready=false;
+// ---- 닉네임 규칙 ----
+const BAD=['시발','씨발','씨바','시바','씨빨','병신','븅신','빙신','좆','존나','졸라','개새','새끼','쌔끼','미친','니미','느금','엠창','애미','애비','섹스','보지','자지','꼬추','fuck','shit','bitch','sex','dick','pussy','nigg','asshole','penis','admin','운영자','관리자','운영팀'];
+function nickErr(n){if(!/^[a-zA-Z0-9가-힣]{2,10}$/.test(n))return '2~10자, 한글·영어·숫자만 쓸 수 있어요';const l=n.toLowerCase();if(BAD.some(b=>l.includes(b)))return '쓸 수 없는 단어가 들어 있어요';return ''}
+async function saveNick(n){const l=n.toLowerCase(),uid=me.uid,old=nick;
+ await db.runTransaction(async tx=>{const r=db.doc('nicks/'+l),s=await tx.get(r);
+  if(s.exists&&s.data().uid!==uid)throw new Error('taken');
+  const best=Math.max(0,Math.floor(+LS.get('hillroll-best')||0));
+  if(!s.exists)tx.set(r,{uid});
+  if(old&&old.toLowerCase()!==l)tx.delete(db.doc('nicks/'+old.toLowerCase()));
+  tx.set(db.doc('users/'+uid),{nick:n},{merge:true});
+  tx.set(db.doc('ranks/'+uid),{nick:n,best,t:firebase.firestore.FieldValue.serverTimestamp()});
+ });nick=n;LS.set('hillroll-nick',n);pushedBest=+LS.get('hillroll-best')||0;rankCache=null;updAcc()}
+function openNick(required){$('nkIn').value=nick||'';$('nkErr').textContent='';$('nkX').hidden=required;$('lgNick').hidden=false;setTimeout(()=>$('nkIn').focus(),50)}
+$('nkX').onclick=()=>{$('lgNick').hidden=true};
+$('nkOk').onclick=async()=>{const n=$('nkIn').value.trim(),e=nickErr(n);if(e){$('nkErr').textContent=e;return}
+ if(n===nick){$('lgNick').hidden=true;return}
+ $('nkOk').disabled=true;$('nkErr').textContent='확인 중…';
+ try{await saveNick(n);$('lgNick').hidden=true;msg('반가워요, '+n+'!')}
+ catch(err){$('nkErr').textContent=err.message==='taken'?'이미 있는 닉네임이에요':'저장하지 못했어요. 인터넷을 확인해 주세요'}
+ $('nkOk').disabled=false};
+$('nkIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nkOk').click()});
+// ---- 로그인 ----
+const gp=new firebase.auth.GoogleAuthProvider();
+async function nativeCred(){const r=await FA.signInWithGoogle({skipNativeAuth:true});return firebase.auth.GoogleAuthProvider.credential(r.credential.idToken)}
+function lgFail(e){const c=(e&&e.code)||'';if(/cancel|popup-closed|12501/.test(c+(e&&e.message||'')))return '';return '로그인하지 못했어요 ('+(c||'오류')+')'}
+$('lgGoogle').onclick=async()=>{$('lgErr').textContent='';try{if(FA)await auth.signInWithCredential(await nativeCred());else await auth.signInWithPopup(gp)}catch(e){$('lgErr').textContent=lgFail(e)}};
+$('lgGuest').onclick=async()=>{$('lgErr').textContent='';try{await auth.signInAnonymously()}catch(e){$('lgErr').textContent=lgFail(e)}};
+// 게스트 → 구글 연결 (기록 그대로). 그 구글 계정에 이미 기록이 있으면 바꿀지 물어봄
+async function linkGoogle(){try{if(FA)await me.linkWithCredential(await nativeCred());else await me.linkWithPopup(gp);await me.reload();me=auth.currentUser;updAcc();msg('구글 계정과 연결했어요')}
+ catch(e){if(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use'){
+   if(confirm('이 구글 계정에는 이미 다른 기록이 있어요.\n그 계정으로 바꿀까요? (지금 게스트 기록은 사라져요)')){try{await auth.signInWithCredential(e.credential)}catch(e2){msg('바꾸지 못했어요')}}}
+  else{const t=lgFail(e);if(t)msg(t)}}}
+// ---- 설정 화면 계정 칸 ----
+const sb=document.querySelector('#setModal .pgbox .pgt');
+if(sb){sb.insertAdjacentHTML('afterend','<div class="acc" id="accBox">…</div><button class="gbtn" id="accLink" hidden><b>G</b>구글 계정 연결</button><button class="row" id="accNick"><span>닉네임 바꾸기</span><b>›</b></button>');
+ $('accLink').onclick=linkGoogle;$('accNick').onclick=()=>{if(me)openNick(false)}}
+function updAcc(){const b=$('accBox');if(!b)return;if(!me){b.innerHTML='로그인 안 됨';$('accLink').hidden=true;return}
+ const g=!me.isAnonymous;b.innerHTML='';b.append(nick||'(닉네임 없음)');b.insertAdjacentHTML('beforeend',' <span>· '+(g?'구글':'게스트')+'</span>'+(g?'':'<small>폰을 바꾸거나 앱을 지우면 기록이 사라질 수 있어요</small>'));$('accLink').hidden=g}
+// ---- 클라우드 저장: 처음 화면/결과 화면일 때만, 바뀐 게 있으면 올림 ----
+async function push(force){if(!me||!ready)return;const s=snap(),j=JSON.stringify(s);if(!force&&j===pushed)return;pushed=j;
+ try{await db.doc('users/'+me.uid).set({save:s,t:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  const best=Math.max(0,Math.floor(+s.best||0));if(nick&&best>pushedBest){await db.doc('ranks/'+me.uid).set({nick,best,t:firebase.firestore.FieldValue.serverTimestamp()});pushedBest=best;rankCache=null}}
+ catch(e){pushed='';console.warn('저장 실패',e)}}
+const idle=()=>{const s=$('start'),o=$('over');return (s&&!s.hidden)||(o&&!o.hidden)};
+setInterval(()=>{if(idle())push()},4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+// ---- 로그인 상태가 바뀔 때 ----
+auth.onAuthStateChanged(async u=>{me=u;ready=false;updAcc();
+ if(!u){$('lgLogin').hidden=false;return}
+ $('lgLogin').hidden=true;
+ let d=null;try{d=await db.doc('users/'+u.uid).get()}catch(e){console.warn(e)}
+ const data=d&&d.exists?d.data():{};
+ // 이 폰에서 처음 들어온 계정인데 저장된 기록이 있으면 불러옴 → 다시 시작
+ if(data.save&&LS.get('hillroll-uid')!==u.uid){for(const k of KEYS){if(data.save[k]!=null)LS.set('hillroll-'+k,data.save[k])}
+  LS.set('hillroll-uid',u.uid);LS.set('hillroll-nick',data.nick||'');LS.set('hillroll-loaded','1');location.reload();return}
+ LS.set('hillroll-uid',u.uid);nick=data.nick||'';LS.set('hillroll-nick',nick);
+ try{const r=await db.doc('ranks/'+u.uid).get();pushedBest=r.exists?(r.data().best||0):-1}catch(e){}
+ ready=true;updAcc();
+ if(LS.get('hillroll-loaded')){LS.set('hillroll-loaded','');msg('저장된 기록을 불러왔어요')}
+ if(!nick)openNick(true);else push(true)});
+// ---- 랭킹 (미션 탭 안) : 5분 동안은 다시 안 불러옴 ----
+let rankCache=null;
+window.acctRank=async function(box){if(!box)return;
+ const draw=list=>{const mb=Math.floor(+LS.get('hillroll-best')||0),uid=me&&me.uid;let h='<div id="rankList">';let mine=-1;
+  list.forEach((r,i)=>{if(r.id===uid)mine=i;const e=document.createElement('span');e.textContent=r.nick;h+='<div class="rk'+(i<3?' g'+(i+1):'')+(r.id===uid?' me':'')+'"><span class="n">'+(i+1)+'</span><span class="nm">'+e.innerHTML+'</span><span class="sc">'+r.best+'m</span></div>'});
+  if(!list.length)h+='<div class="mfoot">아직 기록이 없어요. 첫 번째가 되어 보세요!</div>';
+  h+='</div>';if(me&&nick&&mine<0){const e=document.createElement('span');e.textContent=nick+' (나)';h+='<div class="rk me" style="margin-top:10px"><span class="n">-</span><span class="nm">'+e.innerHTML+'</span><span class="sc">'+mb+'m</span></div><div class="mfoot"><span>50위 안에 들면 이름이 올라가요</span></div>'}
+  box.innerHTML=h};
+ if(rankCache&&Date.now()-rankCache.t<300000){draw(rankCache.list);return}
+ box.innerHTML='<div class="mfoot"><span>불러오는 중…</span></div>';
+ try{await push();const q=await db.collection('ranks').orderBy('best','desc').limit(50).get();rankCache={t:Date.now(),list:q.docs.map(d=>({id:d.id,nick:d.data().nick,best:d.data().best}))};if(box.isConnected)draw(rankCache.list)}
+ catch(e){box.innerHTML='<div class="mfoot"><span>랭킹을 불러오지 못했어요</span></div>'}};
+})();
+</script>
+
 </body>
 </html>

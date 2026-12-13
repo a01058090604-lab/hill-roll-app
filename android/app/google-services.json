@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "137897920179",
+    "project_id": "hill-roll-game",
+    "storage_bucket": "hill-roll-game.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:137897920179:android:cd5422b86289d262b692c6",
+        "android_client_info": {
+          "package_name": "com.hillroll.game"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "137897920179-co8dqnushdojea8de62cfqj8qq4uuic9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hillroll.game",
+            "certificate_hash": "f53a23ea67620ea6f851d1c177365d19fe82d977"
+          }
+        },
+        {
+          "client_id": "137897920179-u59c015a0b3n8bu452kqhe41apaver3b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXsvoD3CgQGj05iZPjlW4KeEeM0qY6Dyc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "137897920179-u59c015a0b3n8bu452kqhe41apaver3b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

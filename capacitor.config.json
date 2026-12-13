@@ -2,5 +2,15 @@
   "appId": "com.hillroll.game",
   "appName": "언덕 굴리기",
   "webDir": "www",
-  "android": { "backgroundColor": "#cdeefc" }
+  "android": {
+    "backgroundColor": "#cdeefc"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
 }
