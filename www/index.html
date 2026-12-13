@@ -38,6 +38,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #mineWrap{width:100%;max-width:420px}#mineWrap .pane{overflow:visible}
 .pgt{font-family:PX,Jua,sans-serif;font-size:20px;color:#fff;margin:4px 0 12px;text-align:center}
 .pgbox{width:100%;max-width:380px;background:#1b2433;padding:16px;box-sizing:border-box;box-shadow:0 -5px 0 #0d121a,0 5px 0 #0d121a,-5px 0 0 #0d121a,5px 0 0 #0d121a,0 0 0 5px #b6ff5c;margin-top:30px}
+.mt{display:flex;gap:6px;margin:-2px 0 12px}.mt b{flex:1;text-align:center;font:400 14px PX,Jua,sans-serif;color:#9fb3c8;background:#2e3a4d;padding:8px 0;box-shadow:inset -3px -3px 0 #232d3c;cursor:pointer}.mt b.on{background:#b6ff5c;color:#16210d;box-shadow:inset -3px -3px 0 #7fbf35}
+.mrow{display:flex;align-items:center;gap:10px;background:#2e3a4d;padding:10px;margin-bottom:8px;box-shadow:inset -3px -3px 0 #232d3c;font-family:PX,Jua,sans-serif}
+.mrow .tx{flex:1;font-size:13px;color:#fff;line-height:1.3}.mrow .tx small{display:block;color:#9fb3c8;font-size:11px;margin-top:5px}
+.mbar{height:10px;background:#0f1620;margin-top:6px}.mbar i{display:block;height:100%;background:#b6ff5c}
+.rw{min-width:62px;text-align:center;font:400 12px PX,Jua,sans-serif;color:#ffd23f;border:0;background:none;padding:6px 4px}.rw .ic{display:block;font-family:'Jersey 10',PX;font-size:22px}
+button.rw.get{background:#ffd23f;color:#2a2108;box-shadow:inset -3px -3px 0 #c9a21f;cursor:pointer;animation:gp .8s infinite alternate}
+.rw.ok{color:#5d6d82}@keyframes gp{to{transform:scale(1.06)}}
+.bon{display:flex;align-items:center;gap:8px;background:#3a2f55;padding:9px 10px;font:400 12px PX,Jua,sans-serif;color:#e9dcff;margin-top:4px;box-shadow:inset -3px -3px 0 #2a2140}.bon b{color:#c9a0ff;font-weight:400}.bon>span:last-child{margin-left:auto}
+.bon button{margin-left:auto;font:400 12px PX,Jua,sans-serif;background:#c9a0ff;color:#24183a;border:0;padding:6px 10px;box-shadow:inset -3px -3px 0 #9a6fd6;cursor:pointer;animation:gp .8s infinite alternate}
+.mfoot{display:flex;justify-content:space-between;font:400 12px PX,Jua,sans-serif;color:#9fb3c8;margin-top:8px}
+.nb a{position:relative}.nb a .mdot{position:absolute;top:4px;left:calc(50% + 8px);width:9px;height:9px;background:#ff4d4d;box-shadow:0 0 0 2px #1b2433}
 .recs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.recs div{background:#2e3a4d;padding:12px 6px;text-align:center;font-family:PX,Jua,sans-serif;font-size:12px;color:#9fb3c8}.recs b{display:block;font-weight:400;font-size:26px;color:#fff;margin-top:4px;font-family:'Jersey 10',PX,sans-serif}.recs .big{grid-column:1/-1}.recs .big b{font-size:44px;color:#ffd23f}
 .pgbox .row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#2e3a4d;color:#fff;font-family:PX,Jua,sans-serif;font-size:16px;padding:14px 14px;margin-bottom:8px;cursor:pointer}.pgbox .row b{font-weight:400;color:#b6ff5c}.pgbox .row.off b{color:#8a96a8}
 .ver{font-family:PX,Jua,sans-serif;font-size:12px;color:#6f7f96;text-align:center;margin-top:10px}
@@ -288,14 +299,14 @@ body.title .hud,body.title .side,body.title .hint,body.title .mute{display:none}
   <div></div>
  </section>
  <section class="pg" id="pgMine"><div class="shopwrap" id="mineWrap"><div class="card wide"><div class="pgt">보관함</div></div></div></section>
- <section class="pg" id="pgRec"><div class="pgbox"><div class="pgt">기록</div><div class="recs" id="recs"></div></div></section>
+ <section class="pg" id="pgRec"><div class="pgbox"><div class="pgt">미션</div><div class="recs" id="recs"></div></div></section>
  
  </div></div>
  <div class="setm" id="setModal" hidden><div class="pgbox"><div class="pgt">설정</div>
   <button class="row" id="tSnd"><span>소리</span><b id="tSndN">켜짐</b></button>
   <button class="row" id="tVib"><span>진동</span><b id="tVibN">켜짐</b></button>
   <button class="setx" id="setClose">닫기</button><div class="ver">언덕 굴리기 · v0.9</div></div></div>
- <nav class="nb" id="nb"><a data-p="0" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 4h3l2 11h11l2-8H7"/><path d="M9 20h2M17 20h2"/></svg></i><b>상점</b></a><a data-p="1" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg></i><b>뽑기</b></a><a data-p="2" class="on"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg></i><b>홈</b></a><a data-p="3" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 9h18v11H3z"/><path d="M5 4h14l2 5H3z"/><path d="M10 13h4"/></svg></i><b>보관함</b></a><a data-p="4" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></i><b>기록</b></a><u id="nbU"></u></nav>
+ <nav class="nb" id="nb"><a data-p="0" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 4h3l2 11h11l2-8H7"/><path d="M9 20h2M17 20h2"/></svg></i><b>상점</b></a><a data-p="1" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg></i><b>뽑기</b></a><a data-p="2" class="on"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg></i><b>홈</b></a><a data-p="3" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 9h18v11H3z"/><path d="M5 4h14l2 5H3z"/><path d="M10 13h4"/></svg></i><b>보관함</b></a><a data-p="4" class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6 21V3"/><path d="M6 4h12l-3 4 3 4H6"/></svg></i><b>미션</b><span class="mdot" id="misDot" hidden></span></a><u id="nbU"></u></nav>
  <div class="ttoast" id="tToast"></div>
 </div>
 <div class="ov shop" id="shop" hidden><div class="card wide">
@@ -894,7 +905,36 @@ $('buyAd').onclick=async()=>{if(adCount()>=5)return;initAudio();const b=$('buyAd
  if(ok){try{localStorage.setItem('hillroll-ads',JSON.stringify({day:new Date().toDateString(),n:adCount()+1}))}catch(e){}gems+=1;saveHat();tone(1320,.1,'triangle',.15);toast('보석 1개 받았어요')}renderStore()};
 $('tGear').onclick=()=>{initAudio();syncSnd();$('setModal').hidden=false};$('setClose').onclick=()=>{$('setModal').hidden=true};$('setModal').onclick=e=>{if(e.target.id==='setModal')$('setModal').hidden=true};
 let stats={runs:0,dist:0};try{stats=Object.assign(stats,JSON.parse(localStorage.getItem('hillroll-stats')||'{}'))}catch(e){}
-function renderRecs(){$('recs').innerHTML='<div class="big">최고 기록<b>'+best+'m</b></div><div>총 판 수<b>'+stats.runs+'</b></div><div>총 굴린 거리<b>'+stats.dist+'m</b></div><div>돌 스킨<b>'+owned.length+' / '+SKINS.length+'</b></div><div>치장<b>'+hats.length+' / '+HATS.length+'</b></div><div>가진 돌조각<b>'+shards+'</b></div><div>반짝이<b>'+glint+'</b></div>'}
+// ---- 일일 미션 (밤 12시에 초기화) ----
+const MIS=[{t:'한 판에 500m 가기',n:500,u:'m',r:30},{t:'장애물에 50번 부딪히기',n:50,u:'번',r:30},{t:'샷 5번 안에 150m 가기',n:1,u:'',r:30}];
+let mis,recTab=0,lastHitT=0;
+function misDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function misLoad(){try{mis=JSON.parse(localStorage.getItem('hillroll-mis')||'null')}catch(e){mis=null}
+ if(!mis||mis.day!==misDay())mis={day:misDay(),p:[0,0,0],got:[0,0,0],bonus:0};}
+function misSave(){try{localStorage.setItem('hillroll-mis',JSON.stringify(mis))}catch(e){}}
+misLoad();
+function misDone(i){return mis.p[i]>=MIS[i].n}
+function misProg(i,v){if(mis.day!==misDay()){misLoad()}if(misDone(i))return;mis.p[i]=Math.min(MIS[i].n,v);misSave();
+ if(misDone(i)){toast('미션 완료! '+MIS[i].t);tone(1175,.1,'triangle',.12);tone(1568,.14,'triangle',.12,0,.08)}misDot()}
+function misDot(){const c=MIS.some((m,i)=>misDone(i)&&!mis.got[i])||(mis.got.every(g=>g)&&!mis.bonus);const e=$('misDot');if(e)e.hidden=!c}
+function misLeft(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,(m-n)/1000|0);return [s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function renderRecs(){if(mis.day!==misDay())misLoad();
+ const tabs='<div class="mt"><b data-rt="0" class="'+(recTab?'':'on')+'">미션</b><b data-rt="1" class="'+(recTab?'on':'')+'">기록</b></div>';
+ let h;if(recTab){h='<div class="recs">'+recsHtml()+'</div>'}
+ else{h=MIS.map((m,i)=>{const p=mis.p[i],d=misDone(i),pc=Math.round(p/m.n*100),sm=m.u?p+' / '+m.n+m.u:(d?'완료':'아직');
+  const rw=mis.got[i]?'<span class="rw ok"><span class="ic">✓</span>받음</span>':d?'<button class="rw get" data-mg="'+i+'"><span class="ic">▣'+m.r+'</span>받기</button>':'<span class="rw"><span class="ic">▣'+m.r+'</span>조각</span>';
+  return '<div class="mrow"><div class="tx">'+m.t+'<div class="mbar"><i style="width:'+pc+'%"></i></div><small>'+sm+'</small></div>'+rw+'</div>'}).join('');
+  const nd=MIS.filter((m,i)=>misDone(i)).length,all=mis.got.every(g=>g);
+  h+='<div class="bon">◆ <span>3개 다 깨면 <b>보석 1개</b></span>'+(mis.bonus?'<span>받음 ✓</span>':all?'<button id="misBon">받기</button>':'<span>'+nd+' / 3</span>')+'</div>';
+  h+='<div class="mfoot"><span>새 미션까지 <span id="misT">'+misLeft()+'</span></span></div>'}
+ $('recs').className='';$('recs').innerHTML=tabs+h;
+ $('recs').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{recTab=+b.dataset.rt;tone(1100,.03,'square',.05);renderRecs()});
+ $('recs').querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mg;if(mis.got[i]||!misDone(i))return;mis.got[i]=1;misSave();addShards(MIS[i].r);[880,1175,1568].forEach((f,k)=>tone(f,.12,'triangle',.16,0,k*.07));buzz(25);toast('돌조각 '+MIS[i].r+'개 받았어요');misDot();renderRecs()});
+ const bb=$('misBon');if(bb)bb.onclick=()=>{if(mis.bonus)return;mis.bonus=1;misSave();gems+=1;saveHat();if(typeof updHat==='function')updHat();[1047,1319,1568,2093].forEach((f,k)=>tone(f,.14,'triangle',.16,0,k*.08));buzz(40);toast('보석 1개 받았어요');misDot();renderRecs()};
+ misDot()}
+setInterval(()=>{const e=$('misT');if(e)e.textContent=misLeft();if(mis.day!==misDay()){misLoad();misDot();if(e)renderRecs()}},1000);
+function recsHtml(){return '<div class="big">최고 기록<b>'+best+'m</b></div><div>총 판 수<b>'+stats.runs+'</b></div><div>총 굴린 거리<b>'+stats.dist+'m</b></div><div>돌 스킨<b>'+owned.length+' / '+SKINS.length+'</b></div><div>치장<b>'+hats.length+' / '+HATS.length+'</b></div><div>가진 돌조각<b>'+shards+'</b></div><div>반짝이<b>'+glint+'</b></div>'}
+setTimeout(misDot,0);
 equipRock(equipped);equipHatMesh(hatEq);$('shardN').textContent=shards;
 // ---- 신기록 깃발: 지난 최고 기록 자리에 깃발과 점선, 넘으면 폭죽 ----
 const flag=new THREE.Group();scene.add(flag);flag.visible=false;let flagY=0;
@@ -945,7 +985,7 @@ adsInit();
 if(AppP)AppP.addListener('backButton',()=>{if(!$('setModal').hidden){$('setModal').hidden=true}else if(!$('start').hidden){if(curPage!==2&&!spinning&&!revealing)goPage(2);else if(!spinning&&!revealing)AppP.minimizeApp()}else if(!$('over').hidden){AppP.minimizeApp()}else{showTitle()}});
 let lastScore=-1;function curScore(){return Math.max(0,Math.floor(-ball.y/10))}
 
-function updHud(){const sc=curScore();if(sc!==lastScore){lastScore=sc;$('score').textContent=sc}$('shots').textContent=shots}
+function updHud(){const sc=curScore();if(sc!==lastScore){lastScore=sc;$('score').textContent=sc;if(sc>mis.p[0])misProg(0,sc);if(sc>=150&&shots<=5)misProg(2,1)}$('shots').textContent=shots}
 function grad(x,y){const e=3;return[(height(x+e,y)-height(x-e,y))/(2*e),(height(x,y+e)-height(x,y-e))/(2*e)]}
 
 function step(dt){
@@ -954,7 +994,7 @@ function step(dt){
   ball.vx-=GRAV*gx*dt;ball.vy-=GRAV*gy*dt;
   const S=STG[stageOf(ball.y)];let sp=Math.hypot(ball.vx,ball.vy);const ns=Math.max(0,sp-(S.roll+S.drag*sp)*dt);if(sp>0){ball.vx*=ns/sp;ball.vy*=ns/sp}sp=ns;
   const ox=ball.x,oy=ball.y;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
-  for(const t of nearTrees(ball.x,ball.y)){const dx=ball.x-t.x,dy=ball.y-t.y,dd=Math.hypot(dx,dy),m=t.r+R;if(dd<m&&dd>0){const nx=dx/dd,ny=dy/dd;ball.x=t.x+nx*m;ball.y=t.y+ny*m;const vn=ball.vx*nx+ball.vy*ny;if(vn<-20){shakeTree(t,nx,ny,-vn);if(vn<-90){const lc=['#4fb84f','#7ed05f','#d8ffe0'][t.st];for(let q=0;q<4;q++)puff(t.x+(Math.random()-.5)*14,t.h+20+Math.random()*12,t.y+(Math.random()-.5)*14,(Math.random()-.5)*30,(Math.random()-.5)*30,3,t.st===1?null:lc)}}if(vn<0){if(vn<-60){for(let q=0;q<5;q++)puff(ball.x-nx*R,ballVY-RH+3,ball.y-ny*R,nx*20,ny*20,3.5);sfx.hit(stageOf(ball.y),-vn/250);buzz(20);if(vn<-170)shakeT=.22}ball.vx-=1.6*vn*nx;ball.vy-=1.6*vn*ny}}}
+  for(const t of nearTrees(ball.x,ball.y)){const dx=ball.x-t.x,dy=ball.y-t.y,dd=Math.hypot(dx,dy),m=t.r+R;if(dd<m&&dd>0){const nx=dx/dd,ny=dy/dd;ball.x=t.x+nx*m;ball.y=t.y+ny*m;const vn=ball.vx*nx+ball.vy*ny;if(vn<-20){shakeTree(t,nx,ny,-vn);if(vn<-90){const lc=['#4fb84f','#7ed05f','#d8ffe0'][t.st];for(let q=0;q<4;q++)puff(t.x+(Math.random()-.5)*14,t.h+20+Math.random()*12,t.y+(Math.random()-.5)*14,(Math.random()-.5)*30,(Math.random()-.5)*30,3,t.st===1?null:lc)}}if(vn<0){if(vn<-60){for(let q=0;q<5;q++)puff(ball.x-nx*R,ballVY-RH+3,ball.y-ny*R,nx*20,ny*20,3.5);sfx.hit(stageOf(ball.y),-vn/250);{const nw=performance.now();if(nw-lastHitT>200){lastHitT=nw;misProg(1,mis.p[1]+1)}}buzz(20);if(vn<-170)shakeT=.22}ball.vx-=1.6*vn*nx;ball.vy-=1.6*vn*ny}}}
   const mx=ball.x-ox,my=ball.y-oy,dist=Math.hypot(mx,my);
   dustAcc+=dist*.09*Math.min(1,sp/120);while(dustAcc>1){dustAcc--;puff(ball.x-ball.vx/sp*R*.6,ballVY-RH+2,ball.y-ball.vy/sp*R*.6,-ball.vx*.08,-ball.vy*.08,4.5+Math.min(3.5,sp/110))}if(dist>0){const ax=new THREE.Vector3(my,0,-mx).normalize();ballMesh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax,dist/R))}
   if(isWater(ball.x,ball.y)){const st=stageOf(ball.y);endScore=curScore();state='sinking';overMsg=STG[st].msg;sinkT=0;slow(.35);(st===0?sfx.splash:st===1?sfx.mud:sfx.fall)();buzz(90);return}
