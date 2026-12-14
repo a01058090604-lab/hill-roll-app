@@ -304,7 +304,7 @@ body.title .hud,body.title .side,body.title .hint,body.title .mute{display:none}
   <button id="tGear" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
   <button id="tStage" data-s="0" aria-label="스테이지 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 19l6-9 4 6 3-4 5 7z"/></svg><span id="tStageN">초원</span> ▸</button>
   <div><h1>언덕<span>굴리기</span></h1><div class="tbest">BEST <b id="tBest" style="font-weight:400">0</b>m</div></div>
-  <button class="tplay" id="go" aria-label="시작"><svg viewBox="0 0 24 24" width="54" height="54" fill="currentColor"><path d="M7 4h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H7z"/></svg></button>
+  <button class="tplay" id="go" aria-label="시작"><svg viewBox="0 0 24 24" width="54" height="54" fill="currentColor"><path d="M7 4h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H7z"/></svg><span>PLAY</span></button>
   <div></div>
  </section>
  <section class="pg" id="pgMine"><div class="shopwrap" id="mineWrap"><div class="card wide"><div class="pgt">보관함</div></div></div></section>
@@ -351,7 +351,7 @@ body.title .hud,body.title .side,body.title .hint,body.title .mute{display:none}
 <div class="ov" id="over" hidden><div class="gov">
  <div><h1 class="gm" id="overTitle" hidden>풍덩! 강에 빠졌어요</h1><div class="gsc"><span id="final">0</span><small>m</small></div><div class="nr" id="newRec" hidden>신기록!</div>
  <div class="gpan"><div>샷<b id="rShots">0</b></div><div>주운 조각<b id="rShards">0</b></div><div>가장 멀리<b id="rFar">0m</b></div><div>스테이지<b id="rStage">초원</b></div></div><p id="newBest" hidden></p><button id="revive">▶ 광고 보고 이어하기</button></div>
- <button class="re" id="again" aria-label="다시 하기"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5" stroke-linejoin="miter"/></svg></button>
+ <button class="re" id="again" aria-label="다시 하기"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5" stroke-linejoin="miter"/></svg><span>RETRY</span></button>
  <div class="gnav"><div><button id="toPick" aria-label="처음 화면"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg></button>처음</div><div><button id="openShop2" aria-label="스킨"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg></button>스킨</div></div>
 </div></div>
 
@@ -1233,5 +1233,55 @@ window.acctRank=async function(box){if(!box)return;
 })();
 </script>
 
+<style>
+/* ==== UI 통일: C 밤 픽셀 (어두운 판 + 라임) ==== */
+:root{--ink0:#0d121a;--pan:#1b2433;--pan2:#26324a;--pan3:#2e3a4d;--lime:#b6ff5c;--lime2:#7fbf35;--lime3:#dcffa8;--gold:#ffd23f;--mut:#9fb3c8}
+/* 창 */
+.pgbox,#shop .card.wide,#mineWrap .card.wide,.setm .pgbox,.lgw .pgbox{background:var(--pan)!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:0 0 0 4px var(--ink0),inset 0 4px 0 var(--pan3),0 8px 0 4px var(--ink0)!important}
+.pgt{color:#fff!important;font-family:PX,Jua,sans-serif!important;text-shadow:2px 2px 0 var(--ink0)}
+/* 큰 버튼 (라임) */
+.tplay,.re,.okb,#pullS10,#pull10{background:var(--lime)!important;color:#14200b!important;text-shadow:none!important;border:0!important;border-radius:0!important;box-shadow:inset -5px -5px 0 var(--lime2),inset 5px 5px 0 var(--lime3),0 0 0 4px var(--ink0),0 7px 0 4px var(--ink0)!important}
+.tplay,.re{width:170px!important;height:96px!important;display:flex!important;align-items:center;justify-content:center;gap:10px;font-family:'Jersey 10',PX,sans-serif;font-size:34px;letter-spacing:2px}
+.tplay svg,.re svg{width:34px!important;height:34px!important}
+.tplay:active,.re:active,.btn:active,.tab:active{transform:translateY(3px)}
+/* 작은 버튼 (남색) */
+.btn,#tGear,.gnav button,.setx,.lgx,.guest,#revive,.link{background:var(--pan3)!important;color:#e6eef6!important;text-shadow:none!important;border:0!important;border-radius:0!important;box-shadow:inset -4px -4px 0 #1f2838,inset 4px 4px 0 #3d4b62,0 0 0 3px var(--ink0),0 4px 0 3px var(--ink0)!important}
+#revive{color:var(--gold)!important;width:100%;margin-top:14px!important}
+#tGear{color:#cfe0ef!important}
+#tStage{background:var(--pan)!important;color:#fff!important;border-radius:0!important;box-shadow:0 0 0 3px var(--ink0),inset 0 3px 0 var(--pan3),0 4px 0 3px var(--ink0)!important}
+#tStage::before{content:'STAGE';font-family:'Jersey 10',PX,sans-serif;font-size:13px;letter-spacing:2px;color:var(--mut);margin-right:2px}
+#tStage svg{display:none}
+.gnav button{color:#e6eef6!important}
+.link{padding:6px 10px!important;font-size:12px!important}
+/* 탭 */
+.tab,.mt b{background:var(--pan3)!important;color:var(--mut)!important;text-shadow:none!important;border:0!important;border-radius:0!important;box-shadow:0 0 0 3px var(--ink0)!important}
+.tab.on,.mt b.on{background:var(--lime)!important;color:#14200b!important}
+/* 칸 (목록·격자) */
+.prod,.sk,.mrow,.rk,.setm .row,.acc,.gpan div,.reel .item,.h10 .rc{background:var(--pan2)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 3px 0 #34425c!important;color:#fff!important}
+.prod.best,.sk.eq,.rk.me{box-shadow:0 0 0 3px var(--lime),inset 0 3px 0 #34425c!important}
+.prod em{color:var(--lime)!important;font-style:normal}
+.prod i{color:#ff7ad9}
+.sk.lock{opacity:.85}
+.reel{background:#121a26!important;box-shadow:0 0 0 3px var(--ink0)!important;border:0!important;border-radius:0!important}
+.reel .mark{background:var(--gold)!important;box-shadow:0 0 0 2px var(--ink0)!important}
+.odds,.ver,.mfoot,.have2{color:#7d8ea3!important}
+.result,.have{color:#fff!important}
+/* 홈 */
+.ts h1{color:#fff!important;text-shadow:-3px 0 0 var(--ink0),3px 0 0 var(--ink0),0 -3px 0 var(--ink0),0 3px 0 var(--ink0),0 7px 0 var(--ink0)!important}
+.ts h1 span{color:var(--lime)!important}
+.tbest{color:#cfe0ef!important;text-shadow:2px 2px 0 var(--ink0)!important}
+/* 아래 탭바 */
+.nb{background:#121a26!important;box-shadow:0 -3px 0 var(--ink0),inset 0 3px 0 #1f2a3a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nb a{color:#6f8096!important}.nb a.on{color:var(--lime)!important}
+#nbU{background:var(--lime)!important}
+/* 결과 */
+.gpan{background:var(--pan)!important;box-shadow:0 0 0 4px var(--ink0),inset 0 4px 0 var(--pan3),0 8px 0 4px var(--ink0)!important;width:300px!important}
+.gpan div{color:var(--mut)!important}.gpan b{color:#fff!important;font-family:'Jersey 10',PX,sans-serif;font-size:24px!important}
+.gsc{color:#fff!important}
+.nr{background:var(--gold)!important;color:#14200b!important;box-shadow:0 0 0 3px var(--ink0)!important}
+.gnav>div{color:#cfe0ef}
+/* 로그인 창 */
+.nin{box-shadow:0 0 0 3px var(--lime)!important}
+</style>
 </body>
 </html>
